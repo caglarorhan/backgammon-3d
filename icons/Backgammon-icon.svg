@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9563f"/><stop offset="1" stop-color="#8e2a1f"/></linearGradient>
+ <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3df"/><stop offset="1" stop-color="#d9c9a3"/></linearGradient>
+ <radialGradient id="dark" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#5a4639"/><stop offset=".55" stop-color="#2b211c"/><stop offset="1" stop-color="#140f0c"/></radialGradient>
+ <radialGradient id="light" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#efe8da"/><stop offset="1" stop-color="#c9bfae"/></radialGradient>
+ <linearGradient id="die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6dfd1"/></linearGradient>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000" flood-opacity=".38"/></filter>
+</defs>
+<g filter="url(#sh)">
+ <path d="M150 930 L330 120 L510 930 Z" fill="url(#red)" stroke="#5e1b13" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M430 930 L610 210 L790 930 Z" fill="url(#cream)" stroke="#8f7b55" stroke-width="10" stroke-linejoin="round"/>
+</g>
+<g filter="url(#sh)">
+ <circle cx="330" cy="760" r="185" fill="url(#dark)"/>
+ <circle cx="330" cy="760" r="140" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="10"/>
+ <circle cx="330" cy="760" r="133" fill="none" stroke="#7a6250" stroke-opacity=".6" stroke-width="4"/>
+ <circle cx="330" cy="760" r="42" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="8"/>
+</g>
+<g filter="url(#sh)">
+ <circle cx="520" cy="560" r="185" fill="url(#light)"/>
+ <circle cx="520" cy="560" r="140" fill="none" stroke="#9c917f" stroke-opacity=".7" stroke-width="10"/>
+ <circle cx="520" cy="560" r="42" fill="none" stroke="#9c917f" stroke-opacity=".6" stroke-width="8"/>
+</g>
+<g filter="url(#sh)" transform="rotate(14 770 720)">
+ <rect x="620" y="570" width="300" height="300" rx="62" fill="url(#die)" stroke="#b9ae9a" stroke-width="6"/>
+ <g fill="#e8643c">
+  <circle cx="700" cy="650" r="30"/><circle cx="840" cy="650" r="30"/><circle cx="770" cy="720" r="30"/><circle cx="700" cy="790" r="30"/><circle cx="840" cy="790" r="30"/>
+ </g>
+</g>
+</svg>
