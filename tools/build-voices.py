@@ -8,6 +8,7 @@ sounds/expressions/<n>.mp3   kahvehane expression clips, numbered as in the
 sounds/calls/before-<n>.mp3  pre-game calls, one picked at random as a game starts
 sounds/calls/during-<n>.mp3  friendly teasing when a player waits 10 s after rolling
 sounds/calls/afterwin-<n>.mp3 the opponent's line after winning a single (non-gammon) game
+sounds/calls/afterwinwithgammon-<n>.mp3 the opponent's line after winning a gammon or backgammon
 sounds/calls/texts.json      optional words to show for calls: {"before-1": "..."}
 
 Run from the repo root:  python3 tools/build-voices.py   (needs ffprobe)
@@ -45,8 +46,8 @@ for path in sorted(glob.glob('sounds/expressions/*.mp3'), key=expr_key):
 for path in sorted(glob.glob('sounds/calls/*.mp3')):
     stem = os.path.basename(path)[:-4]
     kind = stem.split('-')[0]
-    prefix = {'before': 'b:', 'during': 'd:', 'afterwin': 'w:'}
-    assert kind in prefix, f'{path}: calls start with before-, during- or afterwin-'
+    prefix = {'before': 'b:', 'during': 'd:', 'afterwin': 'w:', 'afterwinwithgammon': 'g:'}
+    assert kind in prefix, f'{path}: calls start with before-, during-, afterwin- or afterwinwithgammon-'
     parts.append(entry(prefix[kind] + stem, path, TEXTS.get(stem))); found.append(stem)
 
 html = open('index.html').read()
