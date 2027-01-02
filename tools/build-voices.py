@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Rebuild the VOICE table inside index.html from the recordings in sounds/.
+
+sounds/<high>-<low>.mp3      dice combination clips, e.g. sounds/6-5.mp3
+sounds/expressions/<n>.mp3   kahvehane expression clips, numbered as in the
+                             expressions list (1 = hit ... 11 = Abbas yolcu)
+
+Run from the repo root:  python3 tools/build-voices.py   (needs ffprobe)
+"""
+import base64, glob, os, re, subprocess
+
+EXPRESSIONS = {1: 'hit', 2: 'marsSmell', 3: 'lucky', 4: 'pray', 5: 'same', 6: 'guests',
+               7: 'doors', 8: 'marseille', 9: 'coward', 10: 'wrist', 11: 'abbas'}
+
+def entry(key, path):
+    dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                         '-of', 'csv=p=0', path]).decode().strip())
+    data = base64.b64encode(open(path, 'rb').read()).decode()
+    return f"'{key}':{{src:'data:audio/mpeg;base64,{data}',dur:{dur:.2f}}}"
+
+parts, found = [], []
+for path in sorted(glob.glob('sounds/*.mp3')):
+    key = os.path.basename(path)[:-4]
+    hi, lo = map(int, key.split('-'))
+    assert 1 <= lo <= hi <= 6, f'{path}: name it high-low, like 6-5.mp3'
+    parts.append(entry(key, path)); found.append(key)
+for path in sorted(glob.glob('sounds/expressions/*.mp3'), key=lambda p: int(os.path.basename(p)[:-4])):
+    n = int(os.path.basename(path)[:-4])
+    assert n in EXPRESSIONS, f'{path}: expressions are numbered 1-11'
+    parts.append(entry('x:' + EXPRESSIONS[n], path)); found.append(f'{n} ({EXPRESSIONS[n]})')
+
+html = open('index.html').read()
+html, n = re.subn(r"const VOICE=\{.*?\};(?=\n)", lambda m: 'const VOICE={' + ','.join(parts) + '};', html, count=1, flags=re.S)
+assert n == 1, 'VOICE table not found in index.html'
+open('index.html', 'w').write(html)
+print('VOICE rebuilt with', len(parts), 'clips:', ', '.join(found))
