@@ -37,7 +37,14 @@ h1{font:400 26px/1.05 Marcellus,serif;margin:0;letter-spacing:.5px}
 .mid{font-size:14px;color:var(--mute);text-align:center;padding:0 6px}
 nav{display:flex;gap:6px}
 nav button{padding:0 12px}
-@media(max-width:720px){h1{font-size:20px;flex:1}header{padding:6px 8px;gap:6px}.players{order:3;flex:1 1 100%;flex-wrap:nowrap;gap:6px}.pl{flex:1;padding:3px 8px 3px 6px;gap:7px}.pl>div{flex:1}.sc{font-size:20px}.mid{font-size:13px;white-space:normal;max-width:72px;padding:0}nav button{padding:0 10px;font-size:14px}}
+.tt{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;white-space:nowrap;position:relative}
+.tt input{position:absolute;opacity:0;width:1px;height:1px}
+.tk{width:36px;height:20px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.tk::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .2s}
+.tt input:checked+.tk{background:var(--acc)}.tt input:checked+.tk::after{transform:translateX(16px)}
+.tt input:focus-visible+.tk{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:720px){h1{font-size:20px;flex:1}header{padding:6px 8px;gap:6px}.players{order:3;flex:1 1 100%;flex-wrap:nowrap;gap:6px}.pl{flex:1;padding:3px 8px 3px 6px;gap:7px}.pl>div{flex:1}.sc{font-size:20px}.mid{font-size:13px;white-space:normal;max-width:72px;padding:0}nav button{padding:0 9px;font-size:14px}.tt{padding:0 8px;gap:6px;font-size:14px}.tk{width:30px;height:18px}.tk::after{width:14px;height:14px}.tt input:checked+.tk::after{transform:translateX(12px)}nav{gap:5px;flex-wrap:nowrap}}
+@media(max-width:560px){h1{flex:1 1 100%}nav{flex:1 1 100%;justify-content:space-between}.lg{display:none}}
 </style>
 <header>
  <h1>Backgammon</h1>
@@ -46,7 +53,7 @@ nav button{padding:0 12px}
   <div class="mid" id="minfo">Match to 5</div>
   <div class="pl" id="pl1"><i class="chip" id="ch1"></i><div><b id="n1">Dark</b><small id="pp1"></small></div><span class="cubetag" id="cb1" hidden></span><span class="sc" id="sc1">0</span></div>
  </div>
- <nav><button id="bHelp" aria-label="Rules and controls">Rules</button><button id="bNet" aria-label="Play online with a friend">Online</button><button id="bNew">New match</button><button id="bSet">Settings</button></nav>
+ <nav><label class="tt" title="Turkish table talk: spoken reactions during play"><input type="checkbox" id="bTalk" role="switch"><span class="tk" aria-hidden="true"></span>Talk Tavla</label><button id="bHelp" aria-label="Rules and controls">Rules</button><button id="bNet" aria-label="Play online with a friend">Online</button><button id="bNew">New<span class="lg"> match</span></button><button id="bSet">Settings</button></nav>
 </header>
 
 <style>
@@ -322,7 +329,7 @@ const THEMES={
  ocean:{n:'Seaside',frame:'#26444f',felt:'#79b4bb',pointA:'#f4f1de',pointB:'#e07a5f',p0:'#ffffff',p1:'#3d405b',die0:'#ffffff',pip0:'#3d405b',die1:'#3d405b',pip1:'#ffffff',cube:'#f4f1de'}
 };
 const CKEYS=[['frame','Frame'],['felt','Felt'],['pointA','Points A'],['pointB','Points B'],['p0','Light checkers'],['p1','Dark checkers'],['die0','Light dice'],['pip0','Light dice pips'],['die1','Dark dice'],['pip1','Dark dice pips'],['cube','Doubling cube']];
-const DEF={surface:'felt',diceFx:'real',mode:'ai',level:'medium',human:0,match:5,cube:true,crawford:true,jacoby:false,autoRoll:false,autoForced:true,confirm:true,hints:true,pips:true,numbers:true,homeRight:true,tilt:0,speed:1,sound:true,name0:'',name1:'',theme:'walnut',...THEMES.walnut};
+const DEF={talk:false,surface:'felt',diceFx:'real',mode:'ai',level:'medium',human:0,match:5,cube:true,crawford:true,jacoby:false,autoRoll:false,autoForced:true,confirm:true,hints:true,pips:true,numbers:true,homeRight:true,tilt:0,speed:1,sound:true,name0:'',name1:'',theme:'walnut',...THEMES.walnut};
 delete DEF.n;
 let S={...DEF};
 try{const x=JSON.parse(localStorage.getItem('bg3d-settings')||'null');if(x)S={...DEF,...x}}catch(e){}
@@ -970,6 +977,10 @@ $('bUndo').onclick=undo;
 $('bDone').onclick=()=>finishTurn();
 $('bHint').onclick=()=>{if(!humanCanAct())return;const seq=chooseSeq(G.s,G.turn,G.left,'medium');if(!seq.length)return;toast('Suggested: '+notation(seq));if(sel)relayout();select(seq[0].f)};
 $('bNew').onclick=confirmNew;
+// Talk Tavla: spoken table talk at moments of play; the clips and their conditions are added per event
+$('bTalk').checked=!!S.talk;$('bTalk').onchange=e=>{ac();S.talk=e.target.checked;save();toast(S.talk?'Talk Tavla on':'Talk Tavla off')};
+const TALK={};
+function talk(evt){if(!S.talk)return;const c=TALK[evt];if(!c||!c.length)return}
 addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||!$('mSet').hidden||!$('mDlg').hidden||!$('mNet').hidden){if(e.key==='Escape'){$('mSet').hidden=true;closeOnline()}return}
  const k=e.key.toLowerCase();if(k==='r'&&!$('bRoll').hidden)$('bRoll').click();else if((k==='u'||k==='backspace')&&!$('bUndo').hidden)undo();else if(k==='enter'&&!$('bDone').hidden)finishTurn();else if(k==='d'&&!$('bDouble').hidden)$('bDouble').click();else if(k==='escape')clearSel()});
 $('bHelp').onclick=()=>{dlg('Rules and controls','',[{t:'Close',pri:1,f:()=>{}}]);$('dB').innerHTML=`<ul class="rules">
