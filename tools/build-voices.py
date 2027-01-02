@@ -11,6 +11,7 @@ sounds/calls/afterwin-<n>.mp3 the opponent's line after winning a single (non-ga
 sounds/calls/afterwinwithgammon-<n>.mp3 the opponent's line after winning a gammon or backgammon
 sounds/calls/no-roll-long-time-<n>.mp3 when it is your turn and you have not rolled for 10 s
 sounds/calls/no-play-long-time-<n>.mp3 when you rolled but have not played for 10 s (repeats every 10 s)
+sounds/calls/closed-<n>.mp3 you are on the bar against a fully closed home board and your turn passes
 sounds/calls/texts.json      optional words to show for calls: {"before-1": "..."}
 
 Run from the repo root:  python3 tools/build-voices.py   (needs ffprobe)
@@ -45,7 +46,7 @@ def expr_key(path):
 for path in sorted(glob.glob('sounds/expressions/*.mp3'), key=expr_key):
     n, alt = expr_key(path)
     parts.append(entry('x:' + EXPRESSIONS[n] + ('#' + alt if alt else ''), path)); found.append(f'{n}{"-" + alt if alt else ""} ({EXPRESSIONS[n]})')
-CALLS = {'before': 'b:', 'during': 'd:', 'afterwin': 'w:', 'afterwinwithgammon': 'g:', 'no-roll-long-time': 'r:', 'no-play-long-time': 'p:'}
+CALLS = {'before': 'b:', 'during': 'd:', 'afterwin': 'w:', 'afterwinwithgammon': 'g:', 'no-roll-long-time': 'r:', 'no-play-long-time': 'p:', 'closed': 'c:', 'hit': 'h:', 'dance': 'n:'}
 for path in sorted(glob.glob('sounds/calls/*.mp3')):
     stem = os.path.basename(path)[:-4]
     kind = max((k for k in CALLS if stem.startswith(k + '-')), key=len, default=None)
