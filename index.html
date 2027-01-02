@@ -729,7 +729,7 @@ function newMatch(r){
 }
 function newGame(fromMatch,remote){
  if(online()&&!fromMatch&&!remote)send({t:'next'});
- gameId++;busy=0;sel=null;closeDlg();clearTalk();clearIdle();
+ gameId++;busy=0;sel=null;closeDlg();talkQ.length=0;clearIdle();
  G={s:initState(),turn:-1,dice:[0,0],left:[],played:[],maxLen:0,fh:0,phase:'opening',cube:{v:1,o:-1},result:null};
  dice.forEach(m=>{m.visible=false;cancelTween(m)});
  setView();rebuildCheckers();placeCube(false);ui();talkGameStart();
@@ -1091,8 +1091,11 @@ function sayExpr(k,arg){const e=EXPR[k],v=pickVoice('x:'+k);say('speech',typeof 
 // a condition's clip and its lettered alternatives (x:hit, x:hit#a, x:hit#b ...), picked at random, never the same twice in a row
 const lastVoice={};
 function pickVoice(base){const ks=Object.keys(VOICE).filter(k=>k===base||k.startsWith(base+'#'));if(!ks.length)return null;let k;do{k=ks[Math.floor(Math.random()*ks.length)]}while(ks.length>1&&k===lastVoice[base]);lastVoice[base]=k;return k}
-async function pumpTalk(){if(talkBusy)return;const it=talkQ.shift();if(!it)return;talkBusy=true;
- const el=balloon(it);$('talk').appendChild(el);placeBalloon(el,it.kind);const vd=it.voice?playVoice(it.voice):0;await sleep(Math.max(it.kind==='burst'?2800:4500,vd*1000+600));el.classList.add('out');await sleep(320);el.remove();talkBusy=false;pumpTalk()}
+let talkGen=0;
+async function pumpTalk(){if(talkBusy)return;const it=talkQ.shift();if(!it)return;talkBusy=true;const gen=talkGen;
+ const el=balloon(it);$('talk').appendChild(el);placeBalloon(el,it.kind);const vd=it.voice?playVoice(it.voice):0;await sleep(Math.max(it.kind==='burst'?2800:4500,vd*1000+600));el.classList.add('out');await sleep(320);el.remove();
+ // a clear in the meantime started a new sequence: leave it alone
+ if(gen!==talkGen)return;talkBusy=false;pumpTalk()}
 function burstSVG(){const pts=(rx,ry,n,inner,j)=>{let a=[];for(let i=0;i<n*2;i++){const t=i/(n*2)*Math.PI*2,k=i%2?inner+(Math.random()-.5)*j:1+(Math.random()-.5)*j;a.push((150+Math.cos(t)*rx*k).toFixed(1)+','+(100+Math.sin(t)*ry*k).toFixed(1))}return a.join(' ')};
  return`<svg viewBox="0 0 300 200" aria-hidden="true"><polygon points="${pts(146,97,15,.7,.16)}" fill="#e8412c" stroke="#151515" stroke-width="5" stroke-linejoin="round"/><polygon points="${pts(118,76,13,.78,.12)}" fill="#ffd93b" stroke="#151515" stroke-width="3" stroke-linejoin="round"/></svg>`}
 function balloon(it){const el=document.createElement('div');el.className='tb '+it.kind;el.setAttribute('role','status');
@@ -1114,7 +1117,7 @@ function placeBalloon(el,kind){
   let s=0;for(const[px,py]of pts){const cx=Math.max(x,Math.min(x+w,px)),cy=Math.max(y,Math.min(y+h,py));if(Math.hypot(px-cx,py-cy)<rad)s+=10}
   s+=y*.02+Math.abs(x+w/2-(talkSlot?W*.3:W*.7))*.004;if(!best||s<best.s)best={x,y,s}}
  talkSlot^=1;el.style.left=Math.round(best.x)+'px';el.style.top=Math.round(best.y)+'px'}
-function clearTalk(){stopVoice();talkQ.length=0;const t=$('talk');if(t)t.querySelectorAll('.tb').forEach(e=>e.remove());talkBusy=false}
+function clearTalk(){talkGen++;stopVoice();talkQ.length=0;const t=$('talk');if(t)t.querySelectorAll('.tb').forEach(e=>e.remove());talkBusy=false}
 // board readings used by the conditions
 function closedInfo(s,p){const me=relArr(s,p);const set=[];let run=0,prime=0;for(let r=1;r<=24;r++){if(me[r]>=2){set.push(r);run++;prime=Math.max(prime,run)}else run=0}return{set,prime}}
 const closedHome=(s,p)=>{const me=relArr(s,p);let c=0;for(let r=1;r<=6;r++)if(me[r]>=2)c++;return c};
