@@ -28,6 +28,7 @@ If GitHub Pages is turned on for this repo (Settings → Pages → deploy from t
   - Undo and confirm-turn.
   - Hints, auto-play of forced moves, pip counts and point numbers.
 - **Settings.** Five colour themes (including Tavla wood), every colour adjustable, camera tilt from straight down to 40°, animation speed, dice style and sound.
+- **Talk Tavla.** A switch in the header turns on Turkish coffeehouse table talk. The player sitting opposite you calls out each of their rolls by its traditional Turkish name (Şeş Beş!, Dü Şeş!, Dubara!) in a comic-book burst. They also tease you with classic kahvehane expressions in speech balloons when the moment fits: a hit, a closed door, a blockade, a lucky roll, a gammon on the way, and more.
 - **Keyboard shortcuts.** R roll, D double, U undo, Enter done, Esc cancel.
 
 ## Online play
@@ -43,5 +44,5 @@ Online play does not work inside the Claude artifact viewer, which blocks WebRTC
 ## Credits
 
 - [three.js](https://threejs.org) r128, MIT License, bundled in `index.html`. Its network file loaders are disabled because the game draws everything itself.
-- Fonts: Marcellus and Outfit, SIL Open Font License, embedded in `index.html`.
+- Fonts: Marcellus, Outfit and Bangers, SIL Open Font License, embedded in `index.html`.
 - Icons in `icons/`, as PNG in several sizes and as SVG.
