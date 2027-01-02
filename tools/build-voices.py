@@ -9,6 +9,7 @@ sounds/calls/before-<n>.mp3  pre-game calls, one picked at random as a game star
 sounds/calls/during-<n>.mp3  friendly teasing when a player waits 10 s after rolling
 sounds/calls/afterwin-<n>.mp3 the opponent's line after winning a single (non-gammon) game
 sounds/calls/afterwinwithgammon-<n>.mp3 the opponent's line after winning a gammon or backgammon
+sounds/calls/no-roll-long-time-<n>.mp3 when it is your turn and you have not rolled for 10 s
 sounds/calls/texts.json      optional words to show for calls: {"before-1": "..."}
 
 Run from the repo root:  python3 tools/build-voices.py   (needs ffprobe)
@@ -43,12 +44,12 @@ def expr_key(path):
 for path in sorted(glob.glob('sounds/expressions/*.mp3'), key=expr_key):
     n, alt = expr_key(path)
     parts.append(entry('x:' + EXPRESSIONS[n] + ('#' + alt if alt else ''), path)); found.append(f'{n}{"-" + alt if alt else ""} ({EXPRESSIONS[n]})')
+CALLS = {'before': 'b:', 'during': 'd:', 'afterwin': 'w:', 'afterwinwithgammon': 'g:', 'no-roll-long-time': 'r:'}
 for path in sorted(glob.glob('sounds/calls/*.mp3')):
     stem = os.path.basename(path)[:-4]
-    kind = stem.split('-')[0]
-    prefix = {'before': 'b:', 'during': 'd:', 'afterwin': 'w:', 'afterwinwithgammon': 'g:'}
-    assert kind in prefix, f'{path}: calls start with before-, during-, afterwin- or afterwinwithgammon-'
-    parts.append(entry(prefix[kind] + stem, path, TEXTS.get(stem))); found.append(stem)
+    kind = max((k for k in CALLS if stem.startswith(k + '-')), key=len, default=None)
+    assert kind, f'{path}: calls start with one of ' + ', '.join(k + '-' for k in CALLS)
+    parts.append(entry(CALLS[kind] + stem, path, TEXTS.get(stem))); found.append(stem)
 
 html = open('index.html').read()
 html, n = re.subn(r"const VOICE=\{.*?\};(?=\n)", lambda m: 'const VOICE={' + ','.join(parts) + '};', html, count=1, flags=re.S)
