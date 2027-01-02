@@ -28,7 +28,7 @@ If GitHub Pages is turned on for this repo (Settings → Pages → deploy from t
   - Undo and confirm-turn.
   - Hints, auto-play of forced moves, pip counts and point numbers.
 - **Settings.** Five colour themes (including Tavla wood), every colour adjustable, camera tilt from straight down to 40°, animation speed, dice style and sound.
-- **Talk Tavla.** A switch in the header turns on Turkish coffeehouse table talk. The player sitting opposite you calls out each of their rolls by its traditional Turkish name (Şeş Beş!, Dü Şeş!, Dubara!) in a comic-book burst. They also tease you with classic kahvehane expressions in speech balloons when the moment fits: a hit, a closed door, a blockade, a lucky roll, a gammon on the way, and more.
+- **Talk Tavla.** A switch in the header turns on Turkish coffeehouse table talk. The player sitting opposite you calls out each of their rolls by its traditional Turkish name (Şeş Beş!, Dü Şeş!, Dubara!) in a comic-book burst. They also tease you with classic kahvehane expressions in speech balloons when the moment fits: a hit, a closed door, a blockade, a lucky roll, a gammon on the way, and more. Recorded voice clips play with the rolls they belong to (currently 5-3, Penç-ü Se); the original recordings are in `sounds/` and are built into `index.html`.
 - **Keyboard shortcuts.** R roll, D double, U undo, Enter done, Esc cancel.
 
 ## Online play
