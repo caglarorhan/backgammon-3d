@@ -3,7 +3,8 @@
 
 sounds/<high>-<low>.mp3      dice combination clips, e.g. sounds/6-5.mp3
 sounds/expressions/<n>.mp3   kahvehane expression clips, numbered as in the
-                             expressions list (1 = hit ... 11 = Abbas yolcu)
+                             expressions list (1 = hit ... 11 = Abbas yolcu);
+                             <n>-a.mp3, <n>-b.mp3 ... are alternatives, picked at random
 sounds/calls/before-<n>.mp3  pre-game calls, one picked at random as a game starts
 sounds/calls/during-<n>.mp3  friendly teasing when a player waits 10 s after rolling
 sounds/calls/texts.json      optional words to show for calls: {"before-1": "..."}
@@ -31,11 +32,15 @@ for path in sorted(glob.glob('sounds/*.mp3')):
     hi, lo = map(int, key.split('-'))
     assert 1 <= lo <= hi <= 6, f'{path}: name it high-low, like 6-5.mp3'
     parts.append(entry(key, path)); found.append(key)
-for path in sorted(glob.glob('sounds/expressions/*.mp3'), key=lambda p: int(os.path.basename(p)[:-4])):
-    n = int(os.path.basename(path)[:-4])
-    assert n in EXPRESSIONS, f'{path}: expressions are numbered 1-11'
-    parts.append(entry('x:' + EXPRESSIONS[n], path)); found.append(f'{n} ({EXPRESSIONS[n]})')
-
+def expr_key(path):
+    # "7.mp3" is condition 7; "7-a.mp3", "7-b.mp3" are its alternatives. The number must match exactly,
+    # so "11-a.mp3" belongs to 11, never to 1.
+    m = re.fullmatch(r'(\d+)(?:-([a-z]))?', os.path.basename(path)[:-4])
+    assert m and int(m.group(1)) in EXPRESSIONS, f'{path}: name it <1-11>.mp3 or <1-11>-<letter>.mp3'
+    return int(m.group(1)), m.group(2) or ''
+for path in sorted(glob.glob('sounds/expressions/*.mp3'), key=expr_key):
+    n, alt = expr_key(path)
+    parts.append(entry('x:' + EXPRESSIONS[n] + ('#' + alt if alt else ''), path)); found.append(f'{n}{"-" + alt if alt else ""} ({EXPRESSIONS[n]})')
 for path in sorted(glob.glob('sounds/calls/*.mp3')):
     stem = os.path.basename(path)[:-4]
     kind = stem.split('-')[0]
