@@ -12,6 +12,8 @@ sounds/calls/afterwinwithgammon-<n>.mp3 the opponent's line after winning a gamm
 sounds/calls/no-roll-long-time-<n>.mp3 when it is your turn and you have not rolled for 10 s
 sounds/calls/no-play-long-time-<n>.mp3 when you rolled but have not played for 10 s (repeats every 10 s)
 sounds/calls/closed-<n>.mp3 you are on the bar against a fully closed home board and your turn passes
+sounds/calls/hit-<n>.mp3    the opponent hits your checker (in rotation with expression 1)
+sounds/calls/dance-<n>.mp3  you are on the bar and your roll cannot enter
 sounds/calls/texts.json      optional words to show for calls: {"before-1": "..."}
 
 Run from the repo root:  python3 tools/build-voices.py   (needs ffprobe)
