@@ -4,6 +4,9 @@
 sounds/<high>-<low>.mp3      dice combination clips, e.g. sounds/6-5.mp3
 sounds/expressions/<n>.mp3   kahvehane expression clips, numbered as in the
                              expressions list (1 = hit ... 11 = Abbas yolcu)
+sounds/calls/before-<n>.mp3  pre-game calls, one picked at random as a game starts
+sounds/calls/during-<n>.mp3  friendly teasing when a player waits 10 s after rolling
+sounds/calls/texts.json      optional words to show for calls: {"before-1": "..."}
 
 Run from the repo root:  python3 tools/build-voices.py   (needs ffprobe)
 """
@@ -12,11 +15,15 @@ import base64, glob, os, re, subprocess
 EXPRESSIONS = {1: 'hit', 2: 'marsSmell', 3: 'lucky', 4: 'pray', 5: 'same', 6: 'guests',
                7: 'doors', 8: 'marseille', 9: 'coward', 10: 'wrist', 11: 'abbas'}
 
-def entry(key, path):
+import json
+TEXTS = json.load(open('sounds/calls/texts.json', encoding='utf-8')) if os.path.exists('sounds/calls/texts.json') else {}
+
+def entry(key, path, text=None):
     dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
                                          '-of', 'csv=p=0', path]).decode().strip())
     data = base64.b64encode(open(path, 'rb').read()).decode()
-    return f"'{key}':{{src:'data:audio/mpeg;base64,{data}',dur:{dur:.2f}}}"
+    extra = f",text:{json.dumps(text, ensure_ascii=False)}" if text else ''
+    return f"'{key}':{{src:'data:audio/mpeg;base64,{data}',dur:{dur:.2f}{extra}}}"
 
 parts, found = [], []
 for path in sorted(glob.glob('sounds/*.mp3')):
@@ -28,6 +35,12 @@ for path in sorted(glob.glob('sounds/expressions/*.mp3'), key=lambda p: int(os.p
     n = int(os.path.basename(path)[:-4])
     assert n in EXPRESSIONS, f'{path}: expressions are numbered 1-11'
     parts.append(entry('x:' + EXPRESSIONS[n], path)); found.append(f'{n} ({EXPRESSIONS[n]})')
+
+for path in sorted(glob.glob('sounds/calls/*.mp3')):
+    stem = os.path.basename(path)[:-4]
+    kind = stem.split('-')[0]
+    assert kind in ('before', 'during'), f'{path}: calls start with before- or during-'
+    parts.append(entry(('b:' if kind == 'before' else 'd:') + stem, path, TEXTS.get(stem))); found.append(stem)
 
 html = open('index.html').read()
 html, n = re.subn(r"const VOICE=\{.*?\};(?=\n)", lambda m: 'const VOICE={' + ','.join(parts) + '};', html, count=1, flags=re.S)
